@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Резюме - Веб-сервис</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-code"></i> IT Резюме</h1>
+            <p class="subtitle">Веб-сервис для IT-специалистов</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="controls">
+            <div class="search-container">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Поиск по резюме (имя, навыки, опыт...)">
+            </div>
+            
+            <div class="filters">
+                <select id="categoryFilter">
+                    <option value="all">Все категории</option>
+                    <option value="frontend">Frontend</option>
+                    <option value="backend">Backend</option>
+                    <option value="fullstack">Fullstack</option>
+                    <option value="devops">DevOps</option>
+                    <option value="data">Data Science</option>
+                    <option value="mobile">Mobile</option>
+                    <option value="qa">QA</option>
+                </select>
+                
+                <button id="addResumeBtn" class="btn-primary">
+                    <i class="fas fa-plus"></i> Добавить резюме
+                </button>
+            </div>
+        </section>
+
+        <section class="stats">
+            <div class="stat-card">
+                <h3 id="totalResumes">0</h3>
+                <p>Всего резюме</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="activeResumes">0</h3>
+                <p>Активных</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="categoriesCount">6</h3>
+                <p>Категорий</p>
+            </div>
+        </section>
+
+        <section class="resumes-container">
+            <h2>Последние резюме</h2>
+            <div id="resumesList" class="resumes-grid">
+                <!-- Резюме будут загружаться здесь -->
+            </div>
+            <p id="noResumesMessage" class="empty-message">
+                Пока нет резюме. Добавьте первое!
+            </p>
+        </section>
+    </main>
+
+    <!-- Модальное окно добавления/редактирования резюме -->
+    <div id="resumeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Добавить новое резюме</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="resumeForm">
+                <!-- Блок с фото -->
+                <div class="form-group">
+                    <label for="photo">Фото (по желанию)</label>
+                    <div class="photo-upload">
+                        <div class="photo-preview" id="photoPreview">
+                            <i class="fas fa-user-circle"></i>
+                            <span>Фото не выбрано</span>
+                        </div>
+                        <div class="photo-controls">
+                            <input type="file" id="photo" accept="image/*" style="display: none;">
+                            <button type="button" class="btn-secondary" id="selectPhotoBtn">
+                                <i class="fas fa-image"></i> Выбрать фото
+                            </button>
+                            <button type="button" class="btn-secondary" id="removePhotoBtn" style="display: none;">
+                                <i class="fas fa-trash"></i> Удалить
+                            </button>
+                        </div>
+                    </div>
+                    <small>Максимальный размер: 2MB. Поддерживаемые форматы: JPG, PNG, GIF</small>
+                </div>
+
+                <!-- Обязательные поля -->
+                <div class="form-group">
+                    <label for="name">ФИО *</label>
+                    <input type="text" id="name" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="category">Категория *</label>
+                        <select id="category" required>
+                            <option value="">Выберите категорию</option>
+                            <option value="frontend">Frontend разработчик</option>
+                            <option value="backend">Backend разработчик</option>
+                            <option value="fullstack">Fullstack разработчик</option>
+                            <option value="devops">DevOps инженер</option>
+                            <option value="data">Data Scientist</option>
+                            <option value="mobile">Mobile разработчик</option>
+                            <option value="qa">QA инженер</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="experience">Опыт работы (лет) *</label>
+                        <input type="number" id="experience" min="0" max="50" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="age">Возраст *</label>
+                        <input type="number" id="age" min="18" max="80" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="education">Образование *</label>
+                        <input type="text" id="education" placeholder="ВУЗ, курсы, сертификации..." required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="skills">Навыки и технологии *</label>
+                    <textarea id="skills" placeholder="JavaScript, React, Node.js, Python..." required></textarea>
+                    <small>Укажите через запятую</small>
+                </div>
+                
+                <!-- Необязательные поля -->
+                <div class="form-group">
+                    <label for="resumeLink">Ссылка на резюме (по желанию)</label>
+                    <input type="url" id="resumeLink" placeholder="https://linkedin.com/in/ваш-профиль или ссылка на PDF">
+                    <small>Можно указать ссылку на LinkedIn, GitHub или файл с резюме</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">О себе и достижениях (по желанию)</label>
+                    <textarea id="description" rows="3" placeholder="Опыт в проектах, ключевые достижения..."></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="salary">Ожидаемая зарплата ($) (по желанию)</label>
+                        <input type="number" id="salary" min="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Контакты (email) *</label>
+                        <input type="email" id="email" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="status">Статус (по желанию)</label>
+                    <select id="status">
+                        <option value="active">Активно ищу работу</option>
+                        <option value="passive">Рассматриваю предложения</option>
+                        <option value="hired">Нанят</option>
+                    </select>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary close-modal">Отмена</button>
+                    <button type="submit" class="btn-primary">Сохранить резюме</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно просмотра резюме -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content view-content">
+            <div class="modal-header">
+                <div class="view-header">
+                    <div class="view-photo" id="viewPhoto">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="view-title">
+                        <h2 id="viewName"></h2>
+                        <div class="view-age" id="viewAge"></div>
+                    </div>
+                </div>
+                <button class="close-view-modal">&times;</button>
+            </div>
+            <div class="resume-details">
+                <div class="detail-item">
+                    <span class="detail-label">Категория:</span>
+                    <span id="viewCategory" class="category-badge"></span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Опыт работы:</span>
+                    <span id="viewExperience"></span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Навыки:</span>
+                    <span id="viewSkills"></span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Образование:</span>
+                    <span id="viewEducation"></span>
+                </div>
+                <div class="detail-item" id="resumeLinkItem" style="display: none;">
+                    <span class="detail-label">Резюме:</span>
+                    <a id="viewResumeLink" target="_blank" class="resume-link">Посмотреть резюме</a>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">О себе:</span>
+                    <p id="viewDescription"></p>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Ожидаемая зарплата:</span>
+                    <span id="viewSalary"></span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Контакты:</span>
+                    <span id="viewEmail"></span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Статус:</span>
+                    <span id="viewStatus" class="status-badge"></span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Дата добавления:</span>
+                    <span id="viewDate"></span>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="editResumeBtn" class="btn-primary">Редактировать</button>
+                <button id="deleteResumeBtn" class="btn-danger">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>Курсовая работа - Веб-сервис резюме IT-специалистов</p>
+            <p>Данные сохраняются в localStorage</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
